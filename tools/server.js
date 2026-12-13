@@ -10,6 +10,8 @@ function log(fields) {
   console.log(JSON.stringify({ time: new Date().toISOString(), ...fields }));
 }
 
+let visits = 0;
+
 function createServer(config) {
   return http.createServer((req, res) => {
     const started = Date.now();
@@ -22,6 +24,13 @@ function createServer(config) {
     }));
 
     const { pathname } = new URL(req.url, 'http://localhost');
+
+    if (pathname === '/visits') {
+      visits += 1;
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ visits }));
+      return;
+    }
 
     if (pathname === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' });
