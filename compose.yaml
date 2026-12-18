@@ -1,12 +1,24 @@
-# compose.yaml — Task 4: start the app only when the database answers.
+# compose.yaml — Lab 10 model answer: proxy -> app (one or more copies) -> db.
+# The password comes from .env, which is never committed.
 services:
+  proxy:
+    image: nginx:1.29-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
   app:
     build: .
-    ports:
-      - "8080:3000"
     environment:
       APP_ENV: compose
       DB_URL: postgres://site:${DB_PASSWORD:?set DB_PASSWORD in .env}@db:5432/site
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:3000/health"]
+      interval: 5s
+      retries: 5
     depends_on:
       db:
         condition: service_healthy
