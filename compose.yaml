@@ -1,0 +1,25 @@
+# compose.yaml — Task 4: start the app only when the database answers.
+services:
+  app:
+    build: .
+    ports:
+      - "8080:3000"
+    environment:
+      APP_ENV: compose
+      DB_URL: postgres://site:${DB_PASSWORD:?set DB_PASSWORD in .env}@db:5432/site
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: site
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U site -d site"]
+      interval: 5s
+      retries: 10
+volumes:
+  pgdata:
