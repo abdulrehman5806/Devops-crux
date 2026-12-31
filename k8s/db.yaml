@@ -1,5 +1,7 @@
+# k8s/db.yaml — PROVIDED for Lab 11. PostgreSQL, kept simple: one copy, one disk.
+# The password comes from the Secret "site-db", never from this file.
 apiVersion: v1
-kind: PersistentVolumeClaim
+kind: PersistentVolumeClaim       # Compose's named volume: "I need 1 GiB"
 metadata:
   name: pgdata
 spec:
@@ -12,8 +14,8 @@ kind: Deployment
 metadata:
   name: db
 spec:
-  replicas: 1
-  strategy: { type: Recreate }
+  replicas: 1                     # never more: two servers must not share a disk
+  strategy: { type: Recreate }    # on an update, stop the old one first
   selector:
     matchLabels: { app: db }
   template:
