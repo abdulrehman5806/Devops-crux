@@ -1,0 +1,46 @@
+# k8s/site.yaml — the app: a Deployment keeps the copies, a Service names them.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: site }
+  template:                       # the Pod to copy
+    metadata:
+      labels: { app: site }       # must match the selector above
+    spec:
+      containers:
+        - name: app
+          image: devops-site:1.3.1
+          ports:
+            - containerPort: 3000
+          env:
+            - name: APP_ENV
+              value: kubernetes
+            - name: DB_PASSWORD   # must come before DB_URL, which uses it
+              valueFrom:
+                secretKeyRef: { name: site-db, key: DB_PASSWORD }
+            - name: DB_URL
+              value: postgres://site:$(DB_PASSWORD)@db:5432/site
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: site                      # the DNS name inside the cluster
+spec:
+  selector: { app: site }
+  ports:
+    - port: 80                    # what clients use
+      targetPort: 3000            # what the container listens on
