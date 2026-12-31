@@ -109,7 +109,7 @@ if (require.main === module) {
   }
 
   let counter = null;
-  if (config.dbUrl) {
+    if (config.dbUrl) {
     const { Pool } = require('pg');
     const pool = new Pool({ connectionString: config.dbUrl });
     // Without this handler, losing an idle connection crashes the process.
